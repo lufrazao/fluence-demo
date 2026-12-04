@@ -2,20 +2,23 @@ import React, { useState, useMemo, useCallback, useEffect } from 'react';
 import PhoneFrame from '../components/phone/PhoneFrame';
 import FintechDemo from '../components/phone/FintechDemo';
 import EcommerceDemo from '../components/phone/EcommerceDemo';
+import ShopifyDemo from '../components/shopify/ShopifyDemo';
 import FluencePanel from '../components/panel/FluencePanel';
 import { computeSignals, SIGNAL_THRESHOLD } from '../simulation/computeSignals';
 import { FINTECH_SIGNALS, FINTECH_TRAITS, FINTECH_PATTERNS, FINTECH_MEMORY, FINTECH_API_OUTPUT } from '../data/fintech';
 import { ECOMMERCE_SIGNALS, ECOMMERCE_TRAITS, ECOMMERCE_PATTERNS, ECOMMERCE_MEMORY, ECOMMERCE_API_OUTPUT } from '../data/ecommerce';
+import { SHOPIFY_SIGNALS, SHOPIFY_TRAITS, SHOPIFY_PATTERNS, SHOPIFY_MEMORY, SHOPIFY_API_OUTPUT } from '../data/shopify';
 import { useSimulation } from '../context/SimulationContext';
 import type { AppEvent, VisibleTrait, VisiblePattern } from '../types/simulation';
 import type { Product } from '../components/phone/screens/ShopHome';
 import type { CartItem } from '../components/phone/screens/CartScreen';
 
-type DemoType = 'fintech' | 'ecommerce';
+type DemoType = 'fintech' | 'ecommerce' | 'shopify';
 
 const DEMO_CONFIG = {
   fintech: { signals: FINTECH_SIGNALS, traits: FINTECH_TRAITS, patterns: FINTECH_PATTERNS, memory: FINTECH_MEMORY, apiOutput: FINTECH_API_OUTPUT },
   ecommerce: { signals: ECOMMERCE_SIGNALS, traits: ECOMMERCE_TRAITS, patterns: ECOMMERCE_PATTERNS, memory: ECOMMERCE_MEMORY, apiOutput: ECOMMERCE_API_OUTPUT },
+  shopify: { signals: SHOPIFY_SIGNALS, traits: SHOPIFY_TRAITS, patterns: SHOPIFY_PATTERNS, memory: SHOPIFY_MEMORY, apiOutput: SHOPIFY_API_OUTPUT },
 };
 
 const ConversionDemo: React.FC = () => {
@@ -24,6 +27,7 @@ const ConversionDemo: React.FC = () => {
   // Per-demo isolated events
   const [fintechEvents, setFintechEvents] = useState<AppEvent[]>([]);
   const [ecommerceEvents, setEcommerceEvents] = useState<AppEvent[]>([]);
+  const [shopifyEvents, setShopifyEvents] = useState<AppEvent[]>([]);
 
   // Per-demo isolated screen state
   const [fintechScreen, setFintechScreen] = useState('home');
@@ -37,8 +41,8 @@ const ConversionDemo: React.FC = () => {
   const { updateProfile } = useSimulation();
 
   // Active demo's events
-  const events = activeDemo === 'fintech' ? fintechEvents : ecommerceEvents;
-  const setEvents = activeDemo === 'fintech' ? setFintechEvents : setEcommerceEvents;
+  const events = activeDemo === 'fintech' ? fintechEvents : activeDemo === 'ecommerce' ? ecommerceEvents : shopifyEvents;
+  const setEvents = activeDemo === 'fintech' ? setFintechEvents : activeDemo === 'ecommerce' ? setEcommerceEvents : setShopifyEvents;
   const config = DEMO_CONFIG[activeDemo];
 
   const handleEvent = useCallback((event: AppEvent) => {
@@ -82,11 +86,12 @@ const ConversionDemo: React.FC = () => {
     setEvents([]);
     if (activeDemo === 'fintech') {
       setFintechScreen('home');
-    } else {
+    } else if (activeDemo === 'ecommerce') {
       setEcommerceScreen('home');
       setSelectedProduct(null);
       setCart([]);
     }
+    // Shopify demo resets internally
   };
 
   const handleDemoSwitch = (demo: DemoType) => {
@@ -122,6 +127,16 @@ const ConversionDemo: React.FC = () => {
               }`}
             >
               ShopFlow
+            </button>
+            <button
+              onClick={() => handleDemoSwitch('shopify')}
+              className={`px-3 py-1 rounded-full text-xs font-semibold transition-all ${
+                activeDemo === 'shopify'
+                  ? 'bg-green-500 text-white shadow-lg shadow-green-500/20'
+                  : 'text-gray-400 hover:text-white'
+              }`}
+            >
+              Shopify App
             </button>
           </div>
         </div>
@@ -160,7 +175,7 @@ const ConversionDemo: React.FC = () => {
                   screen={fintechScreen}
                   onScreenChange={setFintechScreen}
                 />
-              ) : (
+              ) : activeDemo === 'ecommerce' ? (
                 <EcommerceDemo
                   fluenceEnabled={fluenceEnabled}
                   onEvent={handleEvent}
@@ -170,6 +185,11 @@ const ConversionDemo: React.FC = () => {
                   onSelectProduct={setSelectedProduct}
                   cart={cart}
                   setCart={setCart}
+                />
+              ) : (
+                <ShopifyDemo
+                  fluenceEnabled={fluenceEnabled}
+                  onEvent={handleEvent}
                 />
               )}
             </PhoneFrame>
@@ -195,7 +215,9 @@ const ConversionDemo: React.FC = () => {
         <p className="text-xs text-gray-500">
           {activeDemo === 'fintech'
             ? 'Interaja com o app bancario para ver a Fluence capturando comportamento em tempo real'
-            : 'Navegue pela loja para ver a Fluence capturando sinais de compra em tempo real'}
+            : activeDemo === 'ecommerce'
+            ? 'Navegue pela loja para ver a Fluence capturando sinais de compra em tempo real'
+            : 'Veja o bloco Fluence Decision Support em ação na Product Page do Shopify'}
         </p>
         <p className="text-[10px] text-gray-600 mt-1">Fluence 2026, Todos os Direitos Reservados</p>
       </div>
