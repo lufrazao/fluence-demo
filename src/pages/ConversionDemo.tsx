@@ -37,6 +37,9 @@ const ConversionDemo: React.FC = () => {
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
   const [cart, setCart] = useState<CartItem[]>([]);
 
+  // Shopify decision state
+  const [currentDecision, setCurrentDecision] = useState<string | null>(null);
+
   const [fluenceEnabled, setFluenceEnabled] = useState(true);
   const { updateProfile } = useSimulation();
 
@@ -190,6 +193,7 @@ const ConversionDemo: React.FC = () => {
                 <ShopifyDemo
                   fluenceEnabled={fluenceEnabled}
                   onEvent={handleEvent}
+                  onDecisionChange={setCurrentDecision}
                 />
               )}
             </PhoneFrame>
@@ -206,6 +210,7 @@ const ConversionDemo: React.FC = () => {
             apiOutput={config.apiOutput}
             memory={config.memory}
             patternPoints={patternPoints}
+            currentDecision={activeDemo === 'shopify' ? currentDecision : null}
           />
         </div>
       </div>

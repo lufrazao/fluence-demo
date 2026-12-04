@@ -9,6 +9,7 @@ function now() {
 interface ShopifyDemoProps {
   fluenceEnabled: boolean;
   onEvent: (event: AppEvent) => void;
+  onDecisionChange?: (decision: string | null) => void;
 }
 
 const PRODUCTS = [
@@ -18,7 +19,7 @@ const PRODUCTS = [
   { id: 4, name: 'Relógio Smart Watch', price: 599.90, emoji: '⌚', category: 'electronics' },
 ];
 
-const ShopifyDemo: React.FC<ShopifyDemoProps> = ({ fluenceEnabled, onEvent }) => {
+const ShopifyDemo: React.FC<ShopifyDemoProps> = ({ fluenceEnabled, onEvent, onDecisionChange }) => {
   const [screen, setScreen] = useState<'home' | 'product' | 'cart'>('home');
   const [cartCount, setCartCount] = useState(0);
   const [currentDecision, setCurrentDecision] = useState<string | null>(null);
@@ -72,6 +73,7 @@ const ShopifyDemo: React.FC<ShopifyDemoProps> = ({ fluenceEnabled, onEvent }) =>
 
   const handleDecisionChange = (decision: string) => {
     setCurrentDecision(decision);
+    onDecisionChange?.(decision);
     onEvent({
       type: 'fluence_decision',
       label: `Fluence decidiu: ${decision}`,
