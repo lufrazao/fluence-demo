@@ -7,7 +7,7 @@ interface SimulationState {
   detectedPatternKeys: Set<string>;
   events: AppEvent[];
   hasProfile: boolean;
-  activeDemo: 'fintech' | 'ecommerce' | 'shopify';
+  activeDemo: 'fintech' | 'ecommerce';
 }
 
 interface SimulationContextValue extends SimulationState {

@@ -15,10 +15,9 @@ interface FluencePanelProps {
   memory: MemoryData;
   patternPoints: Record<string, number>;
   decision: DecisionDef | null;
-  decisionSubject?: string;
 }
 
-const FluencePanel: React.FC<FluencePanelProps> = ({ events, traits, patterns, detectedPatterns, apiOutput, memory, patternPoints, decision, decisionSubject }) => {
+const FluencePanel: React.FC<FluencePanelProps> = ({ events, traits, patterns, detectedPatterns, apiOutput, memory, patternPoints, decision }) => {
   const hasInteracted = events.length > 0;
 
   return (
@@ -51,7 +50,7 @@ const FluencePanel: React.FC<FluencePanelProps> = ({ events, traits, patterns, d
 
         <div className="flex flex-col gap-3">
           <div className="glass-card p-4">
-            <DecisionCard decision={decision} patternPoints={patternPoints} subject={decisionSubject} />
+            <DecisionCard decision={decision} patternPoints={patternPoints} />
           </div>
           <div className="glass-card p-4">
             <ApiOutput output={apiOutput} detectedPatterns={detectedPatterns} events={events} patternPoints={patternPoints} />

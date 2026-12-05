@@ -4,8 +4,6 @@ import type { DecisionDef } from '../../types/simulation';
 interface DecisionCardProps {
   decision: DecisionDef | null;
   patternPoints: Record<string, number>;
-  /** Who is being observed, for the waiting state ("shopper", "usuário"). */
-  subject?: string;
 }
 
 const Step: React.FC<{ icon: string; title: string; children: React.ReactNode }> = ({ icon, title, children }) => (
@@ -24,7 +22,7 @@ const Arrow = () => (
   </div>
 );
 
-const DecisionCard: React.FC<DecisionCardProps> = ({ decision, patternPoints, subject = 'usuário' }) => {
+const DecisionCard: React.FC<DecisionCardProps> = ({ decision, patternPoints }) => {
   if (!decision) {
     return (
       <div>
@@ -33,7 +31,7 @@ const DecisionCard: React.FC<DecisionCardProps> = ({ decision, patternPoints, su
         </h3>
         <div className="text-center py-4">
           <div className="text-2xl mb-2 opacity-40">🎯</div>
-          <p className="text-xs text-gray-500 italic">Aguardando comportamento do {subject}...</p>
+          <p className="text-xs text-gray-500 italic">Aguardando comportamento do usuário...</p>
           <p className="text-[10px] text-gray-600 mt-1">A Fluence analisa sinais e decide qual intervenção mostrar</p>
         </div>
       </div>

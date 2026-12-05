@@ -37,7 +37,7 @@ const FluenceDecisionBlock: React.FC<FluenceDecisionBlockProps> = ({ decision, a
 
   return (
     <div className="flex-shrink-0 px-3 pt-2 pb-1 bg-white">
-      {/* Fades in after a short delay, like the Shopify block: the decision lands, then the UI adapts. */}
+      {/* Fades in after a short delay: the decision lands, then the UI adapts. */}
       <div
         key={decision.action}
         className={`bg-gradient-to-r ${colors.box} border rounded-xl p-3 space-y-2 animate-fadeIn`}

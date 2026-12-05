@@ -3,23 +3,20 @@ import { pickDecision } from '../simulation/pickDecision';
 import PhoneFrame from '../components/phone/PhoneFrame';
 import FintechDemo from '../components/phone/FintechDemo';
 import EcommerceDemo from '../components/phone/EcommerceDemo';
-import ShopifyDemo from '../components/shopify/ShopifyDemo';
 import FluencePanel from '../components/panel/FluencePanel';
 import { computeSignals, SIGNAL_THRESHOLD } from '../simulation/computeSignals';
 import { FINTECH_SIGNALS, FINTECH_TRAITS, FINTECH_PATTERNS, FINTECH_MEMORY, FINTECH_API_OUTPUT, FINTECH_DECISIONS } from '../data/fintech';
 import { ECOMMERCE_SIGNALS, ECOMMERCE_TRAITS, ECOMMERCE_PATTERNS, ECOMMERCE_MEMORY, ECOMMERCE_API_OUTPUT, ECOMMERCE_DECISIONS } from '../data/ecommerce';
-import { SHOPIFY_SIGNALS, SHOPIFY_TRAITS, SHOPIFY_PATTERNS, SHOPIFY_MEMORY, SHOPIFY_API_OUTPUT, SHOPIFY_DECISIONS } from '../data/shopify';
 import { useSimulation } from '../context/SimulationContext';
 import type { AppEvent, VisibleTrait, VisiblePattern } from '../types/simulation';
 import type { Product } from '../components/phone/screens/ShopHome';
 import type { CartItem } from '../components/phone/screens/CartScreen';
 
-type DemoType = 'fintech' | 'ecommerce' | 'shopify';
+type DemoType = 'fintech' | 'ecommerce';
 
 const DEMO_CONFIG = {
   fintech: { signals: FINTECH_SIGNALS, traits: FINTECH_TRAITS, patterns: FINTECH_PATTERNS, memory: FINTECH_MEMORY, apiOutput: FINTECH_API_OUTPUT, decisions: FINTECH_DECISIONS },
   ecommerce: { signals: ECOMMERCE_SIGNALS, traits: ECOMMERCE_TRAITS, patterns: ECOMMERCE_PATTERNS, memory: ECOMMERCE_MEMORY, apiOutput: ECOMMERCE_API_OUTPUT, decisions: ECOMMERCE_DECISIONS },
-  shopify: { signals: SHOPIFY_SIGNALS, traits: SHOPIFY_TRAITS, patterns: SHOPIFY_PATTERNS, memory: SHOPIFY_MEMORY, apiOutput: SHOPIFY_API_OUTPUT, decisions: SHOPIFY_DECISIONS },
 };
 
 function lastDecisionAction(events: AppEvent[]): string | null {
@@ -35,7 +32,6 @@ const ConversionDemo: React.FC = () => {
   // Per-demo isolated events
   const [fintechEvents, setFintechEvents] = useState<AppEvent[]>([]);
   const [ecommerceEvents, setEcommerceEvents] = useState<AppEvent[]>([]);
-  const [shopifyEvents, setShopifyEvents] = useState<AppEvent[]>([]);
 
   // Per-demo isolated screen state
   const [fintechScreen, setFintechScreen] = useState('home');
@@ -45,24 +41,20 @@ const ConversionDemo: React.FC = () => {
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
   const [cart, setCart] = useState<CartItem[]>([]);
 
-  // Shopify reports its decision from the product page. NeoBank and ShopFlow
-  // record theirs as fluence_decision events (see handleEvent).
-  const [shopifyDecision, setShopifyDecision] = useState<string | null>(null);
-
   const [fluenceEnabled, setFluenceEnabled] = useState(true);
   const { updateProfile } = useSimulation();
 
   // Active demo's events
-  const events = activeDemo === 'fintech' ? fintechEvents : activeDemo === 'ecommerce' ? ecommerceEvents : shopifyEvents;
-  const setEvents = activeDemo === 'fintech' ? setFintechEvents : activeDemo === 'ecommerce' ? setEcommerceEvents : setShopifyEvents;
+  const events = activeDemo === 'fintech' ? fintechEvents : ecommerceEvents;
+  const setEvents = activeDemo === 'fintech' ? setFintechEvents : setEcommerceEvents;
   const config = DEMO_CONFIG[activeDemo];
 
-  // NeoBank / ShopFlow: after each event, turn the strongest detected pattern into
-  // a decision — the same analysis -> action -> intervention flow the Shopify block uses.
+  // After each event, turn the strongest detected pattern into a decision
+  // (recorded as a fluence_decision event): analysis -> action -> intervention.
   const handleEvent = useCallback((event: AppEvent) => {
     setEvents(prev => {
       const next = [...prev, event];
-      if (activeDemo === 'shopify' || !fluenceEnabled) return next;
+      if (!fluenceEnabled) return next;
       const { patternPoints: points } = computeSignals(next, config.signals);
       const current = lastDecisionAction(next);
       const chosen = pickDecision(config.decisions, points, current);
@@ -75,7 +67,7 @@ const ConversionDemo: React.FC = () => {
         time: event.time,
       }];
     });
-  }, [setEvents, activeDemo, fluenceEnabled, config]);
+  }, [setEvents, fluenceEnabled, config]);
 
   const { traitPoints, patternPoints } = useMemo(
     () => computeSignals(events, config.signals),
@@ -105,7 +97,7 @@ const ConversionDemo: React.FC = () => {
     [visiblePatterns]
   );
 
-  const currentAction = activeDemo === 'shopify' ? shopifyDecision : lastDecisionAction(events);
+  const currentAction = lastDecisionAction(events);
   const decision = fluenceEnabled
     ? config.decisions.find(d => d.action === currentAction) ?? null
     : null;
@@ -119,12 +111,11 @@ const ConversionDemo: React.FC = () => {
     setEvents([]);
     if (activeDemo === 'fintech') {
       setFintechScreen('home');
-    } else if (activeDemo === 'ecommerce') {
+    } else {
       setEcommerceScreen('home');
       setSelectedProduct(null);
       setCart([]);
     }
-    // Shopify demo resets internally
   };
 
   const handleDemoSwitch = (demo: DemoType) => {
@@ -160,16 +151,6 @@ const ConversionDemo: React.FC = () => {
               }`}
             >
               ShopFlow
-            </button>
-            <button
-              onClick={() => handleDemoSwitch('shopify')}
-              className={`px-3 py-1 rounded-full text-xs font-semibold transition-all ${
-                activeDemo === 'shopify'
-                  ? 'bg-green-500 text-white shadow-lg shadow-green-500/20'
-                  : 'text-gray-400 hover:text-white'
-              }`}
-            >
-              Shopify App
             </button>
           </div>
         </div>
@@ -209,7 +190,7 @@ const ConversionDemo: React.FC = () => {
                   onScreenChange={setFintechScreen}
                   decision={decision}
                 />
-              ) : activeDemo === 'ecommerce' ? (
+              ) : (
                 <EcommerceDemo
                   fluenceEnabled={fluenceEnabled}
                   onEvent={handleEvent}
@@ -220,12 +201,6 @@ const ConversionDemo: React.FC = () => {
                   cart={cart}
                   setCart={setCart}
                   decision={decision}
-                />
-              ) : (
-                <ShopifyDemo
-                  fluenceEnabled={fluenceEnabled}
-                  onEvent={handleEvent}
-                  onDecisionChange={setShopifyDecision}
                 />
               )}
             </PhoneFrame>
@@ -243,7 +218,6 @@ const ConversionDemo: React.FC = () => {
             memory={config.memory}
             patternPoints={patternPoints}
             decision={decision}
-            decisionSubject={activeDemo === 'shopify' ? 'shopper' : 'usuário'}
           />
         </div>
       </div>
@@ -253,9 +227,7 @@ const ConversionDemo: React.FC = () => {
         <p className="text-xs text-gray-500">
           {activeDemo === 'fintech'
             ? 'Interaja com o app bancario para ver a Fluence capturando comportamento em tempo real'
-            : activeDemo === 'ecommerce'
-            ? 'Navegue pela loja para ver a Fluence capturando sinais de compra em tempo real'
-            : 'Veja o bloco Fluence Decision Support em ação na Product Page do Shopify'}
+            : 'Navegue pela loja para ver a Fluence capturando sinais de compra em tempo real'}
         </p>
         <p className="text-[10px] text-gray-600 mt-1">Fluence 2026, Todos os Direitos Reservados</p>
       </div>

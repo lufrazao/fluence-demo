@@ -12,6 +12,7 @@ export const ECOMMERCE_PATTERNS: Record<string, PatternDef> = {
   indecisive: { icon: '\u{1F504}', name: 'Carrinho Instavel', description: 'Adiciona e remove itens varias vezes' },
   price_anxious: { icon: '\u{1F4B8}', name: 'Ansiedade de Preco', description: 'Abandona carrinho de alto valor no checkout' },
   impulse: { icon: '\u{26A1}', name: 'Comprador Impulsivo', description: 'Decisoes rapidas, pula pesquisa, usa Comprar Agora' },
+  ready_to_buy: { icon: '\u{1F6D2}', name: 'Pronto para Comprar', description: 'Adicionou itens ao carrinho, intencao de compra clara' },
   product_interest: { icon: '\u{1F3AF}', name: 'Perfil de Interesse', description: 'Padroes de navegacao revelam preferencias de categoria e preco' },
 };
 
@@ -52,7 +53,7 @@ export const ECOMMERCE_SIGNALS: SignalRule[] = [
   { match: { type: 'category_filter' }, traits: { analytical: 1.5, price_sensitive: 0.5 }, patterns: { analytical: 1, product_interest: 1.5 } },
 
   // Cart interactions
-  { match: { type: 'add_to_cart' }, traits: { quality_driven: 2 }, patterns: { product_interest: 2 } },
+  { match: { type: 'add_to_cart' }, traits: { quality_driven: 2 }, patterns: { product_interest: 2, ready_to_buy: 4 } },
   { match: { type: 'remove_from_cart' }, traits: { indecisive: 3 }, patterns: { indecisive: 3 } },
 
   // Impulse — only buy_now triggers
@@ -376,6 +377,12 @@ export const ECOMMERCE_API_OUTPUT: ApiOutputDef = {
 
 export const ECOMMERCE_DECISIONS: DecisionDef[] = [
   {
+    action: 'assist_checkout', pattern: 'ready_to_buy', patternLabel: 'Pronto para Comprar', emoji: '🛒',
+    message: 'Pronto para finalizar?',
+    body: 'Seu item está reservado no carrinho. Finalize agora com frete grátis.',
+    buttonText: 'Ir para o carrinho', navigateTo: 'cart',
+  },
+  {
     action: 'ease_price', pattern: 'price_anxious', patternLabel: 'Ansiedade de Preço', emoji: '💳',
     message: 'Parcele em até 10x sem juros',
     body: 'Sem pressa: seu carrinho fica salvo e avisamos se o preço cair.',
@@ -397,6 +404,6 @@ export const ECOMMERCE_DECISIONS: DecisionDef[] = [
     action: 'fast_checkout', pattern: 'impulse', patternLabel: 'Comprador Impulsivo', emoji: '⚡',
     message: 'Finalize em 1 clique',
     body: 'Seus dados já estão salvos. Entrega expressa disponível.',
-    buttonText: 'Ir para o carrinho', navigateTo: 'cart',
+    buttonText: 'Comprar com 1 clique', navigateTo: 'cart',
   },
 ];

@@ -1,7 +1,7 @@
 import type { DecisionDef } from '../types/simulation';
 
 /** Pattern strength needed before Fluence intervenes in the app. */
-export const DECISION_THRESHOLD = 3;
+export const DECISION_THRESHOLD = 2.5;
 
 /**
  * How much stronger a competing pattern must be before it replaces the decision
