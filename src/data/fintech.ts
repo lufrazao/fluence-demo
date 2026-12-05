@@ -1,4 +1,4 @@
-import type { MetricDef, PatternDef, TraitDef, SignalRule, MemoryData, ApiOutputDef, AppEvent } from '../types/simulation';
+import type { MetricDef, PatternDef, TraitDef, SignalRule, MemoryData, ApiOutputDef, AppEvent, DecisionDef } from '../types/simulation';
 
 export const FINTECH_METRICS: MetricDef[] = [
   { label: 'Taxa de Churn', before: '12%', after: '7.2%', delta: '-40%', unlockedBy: 'anxiety' },
@@ -183,3 +183,30 @@ export const FINTECH_API_OUTPUT: ApiOutputDef = {
     },
   },
 };
+
+export const FINTECH_DECISIONS: DecisionDef[] = [
+  {
+    action: 'reassure_balance', pattern: 'anxiety', patternLabel: 'Ansiedade Financeira', emoji: '💙',
+    message: 'Suas finanças estão em dia',
+    body: 'Seu saldo está estável e as contas do mês estão cobertas. Quer receber alertas em vez de conferir sempre?',
+    buttonText: 'Ativar alertas de saldo',
+  },
+  {
+    action: 'simplify_loan', pattern: 'hesitancy', patternLabel: 'Hesitação na Decisão', emoji: '🧮',
+    message: 'Simule sem compromisso',
+    body: 'Veja o valor exato das parcelas antes de decidir. Simular não afeta seu score.',
+    buttonText: 'Abrir simulador', navigateTo: 'loan',
+  },
+  {
+    action: 'proactive_help', pattern: 'struggle', patternLabel: 'Confusão com Produto', emoji: '💬',
+    message: 'Podemos ajudar?',
+    body: 'Explicamos taxas e prazos em linguagem simples, sem jargão.',
+    buttonText: 'Ver ajuda rápida', navigateTo: 'help',
+  },
+  {
+    action: 'show_transparency', pattern: 'cautious', patternLabel: 'Perfil Avesso a Risco', emoji: '🛡️',
+    message: 'Taxas sem letras miúdas',
+    body: 'Compare opções lado a lado, com todas as taxas e riscos visíveis.',
+    buttonText: 'Comparar opções', navigateTo: 'invest',
+  },
+];

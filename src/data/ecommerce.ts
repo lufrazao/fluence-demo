@@ -1,4 +1,4 @@
-import type { MetricDef, PatternDef, TraitDef, SignalRule, MemoryData, ApiOutputDef, AppEvent } from '../types/simulation';
+import type { MetricDef, PatternDef, TraitDef, SignalRule, MemoryData, ApiOutputDef, AppEvent, DecisionDef } from '../types/simulation';
 
 export const ECOMMERCE_METRICS: MetricDef[] = [
   { label: 'Recuperacao de Carrinho', before: '3%', after: '22%', delta: '+633%', unlockedBy: 'price_anxious' },
@@ -373,3 +373,30 @@ export const ECOMMERCE_API_OUTPUT: ApiOutputDef = {
     },
   },
 };
+
+export const ECOMMERCE_DECISIONS: DecisionDef[] = [
+  {
+    action: 'ease_price', pattern: 'price_anxious', patternLabel: 'Ansiedade de Preço', emoji: '💳',
+    message: 'Parcele em até 10x sem juros',
+    body: 'Sem pressa: seu carrinho fica salvo e avisamos se o preço cair.',
+    buttonText: 'Ver parcelamento',
+  },
+  {
+    action: 'support_research', pattern: 'analytical', patternLabel: 'Pesquisador Analítico', emoji: '🔍',
+    message: 'Compare antes de decidir',
+    body: 'Veja avaliações verificadas e especificações lado a lado.',
+    buttonText: 'Ver comparação',
+  },
+  {
+    action: 'simplify_choice', pattern: 'indecisive', patternLabel: 'Carrinho Instável', emoji: '🤔',
+    message: 'Em dúvida entre opções?',
+    body: 'Salve os itens para depois e decida com calma. Troca grátis em 30 dias.',
+    buttonText: 'Salvar para depois',
+  },
+  {
+    action: 'fast_checkout', pattern: 'impulse', patternLabel: 'Comprador Impulsivo', emoji: '⚡',
+    message: 'Finalize em 1 clique',
+    body: 'Seus dados já estão salvos. Entrega expressa disponível.',
+    buttonText: 'Ir para o carrinho', navigateTo: 'cart',
+  },
+];

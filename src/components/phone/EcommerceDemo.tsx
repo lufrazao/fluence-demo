@@ -3,7 +3,8 @@ import ShopHome from './screens/ShopHome';
 import ProductScreen from './screens/ProductScreen';
 import CartScreen from './screens/CartScreen';
 import CheckoutScreen from './screens/CheckoutScreen';
-import type { AppEvent } from '../../types/simulation';
+import FluenceDecisionBlock from './FluenceDecisionBlock';
+import type { AppEvent, DecisionDef } from '../../types/simulation';
 import type { Product } from './screens/ShopHome';
 import type { CartItem } from './screens/CartScreen';
 
@@ -20,11 +21,12 @@ interface EcommerceDemoProps {
   onSelectProduct: (product: Product) => void;
   cart: CartItem[];
   setCart: React.Dispatch<React.SetStateAction<CartItem[]>>;
+  decision?: DecisionDef | null;
 }
 
 const EcommerceDemo: React.FC<EcommerceDemoProps> = ({
   fluenceEnabled, onEvent, screen, onScreenChange,
-  selectedProduct, onSelectProduct, cart, setCart,
+  selectedProduct, onSelectProduct, cart, setCart, decision = null,
 }) => {
   const scrollThresholds = useRef(new Set<number>());
   const [searchTrigger, setSearchTrigger] = useState(0);
@@ -134,6 +136,8 @@ const EcommerceDemo: React.FC<EcommerceDemoProps> = ({
       <div className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden" onScroll={handleScroll}>
         {screens[screen] || screens.home}
       </div>
+
+      <FluenceDecisionBlock decision={fluenceEnabled ? decision : null} accent="orange" onEvent={onEvent} onNavigate={nav} />
 
       {/* Bottom nav */}
       <div className="flex-shrink-0 flex justify-around items-center px-6 py-3 bg-white border-t border-gray-200 shadow-[0_-4px_12px_rgba(0,0,0,0.08)]">

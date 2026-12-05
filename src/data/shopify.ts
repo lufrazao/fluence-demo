@@ -1,4 +1,4 @@
-import type { SignalRule, TraitDef, PatternDef, MemoryData, ApiOutputDef, PredictionDef, RecommendationDef } from '../types/simulation';
+import type { SignalRule, TraitDef, PatternDef, MemoryData, ApiOutputDef, DecisionDef } from '../types/simulation';
 
 // Shopify app signals - based on actual Web Pixel implementation
 export const SHOPIFY_SIGNALS: SignalRule[] = [
@@ -128,3 +128,12 @@ export const SHOPIFY_API_OUTPUT: ApiOutputDef = {
     },
   },
 };
+
+export const SHOPIFY_DECISIONS: DecisionDef[] = [
+  { action: 'fit_guidance', pattern: 'fit_concern', patternLabel: 'Fit Concern', emoji: '📏', message: 'Precisa de ajuda com o tamanho?' },
+  { action: 'show_return_policy', pattern: 'return_concern', patternLabel: 'Return Concern', emoji: '↩️', message: 'Compre sem preocupação' },
+  { action: 'show_delivery_info', pattern: 'delivery_concern', patternLabel: 'Delivery Concern', emoji: '🚚', message: 'Entrega rápida' },
+  { action: 'show_reviews', pattern: 'validation_needed', patternLabel: 'Validation Needed', emoji: '⭐', message: '89 avaliações verificadas' },
+  { action: 'assist_checkout', pattern: 'ready_to_buy', patternLabel: 'Ready to Buy', emoji: '✓', message: 'Pronta para finalizar?' },
+  { action: 'simplify_choice', pattern: 'comparison_needed', patternLabel: 'Comparison Needed', emoji: '🤔', message: 'Comparando opções?' },
+];

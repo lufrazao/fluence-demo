@@ -4,7 +4,7 @@ import UserMemory from './UserMemory';
 import ProfileCard from './ProfileCard';
 import ApiOutput from './ApiOutput';
 import DecisionCard from './DecisionCard';
-import type { AppEvent, VisibleTrait, VisiblePattern, MemoryData, ApiOutputDef } from '../../types/simulation';
+import type { AppEvent, VisibleTrait, VisiblePattern, MemoryData, ApiOutputDef, DecisionDef } from '../../types/simulation';
 
 interface FluencePanelProps {
   events: AppEvent[];
@@ -14,10 +14,11 @@ interface FluencePanelProps {
   apiOutput: ApiOutputDef;
   memory: MemoryData;
   patternPoints: Record<string, number>;
-  currentDecision?: string | null;
+  decision: DecisionDef | null;
+  decisionSubject?: string;
 }
 
-const FluencePanel: React.FC<FluencePanelProps> = ({ events, traits, patterns, detectedPatterns, apiOutput, memory, patternPoints, currentDecision }) => {
+const FluencePanel: React.FC<FluencePanelProps> = ({ events, traits, patterns, detectedPatterns, apiOutput, memory, patternPoints, decision, decisionSubject }) => {
   const hasInteracted = events.length > 0;
 
   return (
@@ -49,15 +50,9 @@ const FluencePanel: React.FC<FluencePanelProps> = ({ events, traits, patterns, d
         </div>
 
         <div className="flex flex-col gap-3">
-          {currentDecision !== undefined && (
-            <div className="glass-card p-4">
-              <DecisionCard
-                currentDecision={currentDecision}
-                patternPoints={patternPoints}
-                events={events}
-              />
-            </div>
-          )}
+          <div className="glass-card p-4">
+            <DecisionCard decision={decision} patternPoints={patternPoints} subject={decisionSubject} />
+          </div>
           <div className="glass-card p-4">
             <ApiOutput output={apiOutput} detectedPatterns={detectedPatterns} events={events} patternPoints={patternPoints} />
           </div>
