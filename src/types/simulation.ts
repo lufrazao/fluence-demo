@@ -9,6 +9,8 @@ export interface AppEvent {
   price?: number;
   productId?: number;
   productName?: string;
+  /** Set on fluence_decision events: the action Fluence chose. */
+  action?: string;
 }
 
 export interface SignalRule {
@@ -90,4 +92,17 @@ export interface VisiblePattern {
   icon: string;
   name: string;
   description: string;
+}
+
+/** A Fluence real-time decision: detected pattern -> chosen action -> in-app intervention. */
+export interface DecisionDef {
+  action: string;
+  pattern: string;
+  patternLabel: string;
+  emoji: string;
+  message: string;
+  body?: string;
+  buttonText?: string;
+  /** Screen the in-app block's button navigates to, if any. */
+  navigateTo?: string;
 }

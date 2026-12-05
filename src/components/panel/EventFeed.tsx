@@ -18,6 +18,9 @@ const TYPE_COLORS: Record<string, string> = {
   notification_click: 'bg-amber-400',
   scroll_depth: 'bg-sky-400',
   cart: 'bg-pink-400',
+  fluence_decision: 'bg-green-400',
+  fluence_action_click: 'bg-green-300',
+  fluence_dismiss: 'bg-gray-300',
   default: 'bg-gray-400',
 };
 

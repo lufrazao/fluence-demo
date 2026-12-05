@@ -3,13 +3,15 @@ import HomeScreen from './screens/HomeScreen';
 import InvestScreen from './screens/InvestScreen';
 import LoanScreen from './screens/LoanScreen';
 import HelpScreen from './screens/HelpScreen';
-import type { AppEvent } from '../../types/simulation';
+import FluenceDecisionBlock from './FluenceDecisionBlock';
+import type { AppEvent, DecisionDef } from '../../types/simulation';
 
 interface FintechDemoProps {
   fluenceEnabled: boolean;
   onEvent: (event: AppEvent) => void;
   screen: string;
   onScreenChange: (screen: string) => void;
+  decision?: DecisionDef | null;
 }
 
 function now(): string {
@@ -23,7 +25,7 @@ function formatDuration(ms: number): string {
   return `${Math.floor(s / 60)}m ${s % 60}s`;
 }
 
-const FintechDemo: React.FC<FintechDemoProps> = ({ fluenceEnabled, onEvent, screen, onScreenChange }) => {
+const FintechDemo: React.FC<FintechDemoProps> = ({ fluenceEnabled, onEvent, screen, onScreenChange, decision = null }) => {
   const screenEnteredAt = useRef(Date.now());
   const previousScreen = useRef(screen);
   const scrollThresholds = useRef(new Set<number>());
@@ -82,6 +84,8 @@ const FintechDemo: React.FC<FintechDemoProps> = ({ fluenceEnabled, onEvent, scre
       <div className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden" onScroll={handleScroll}>
         {screens[screen] || screens.home}
       </div>
+
+      <FluenceDecisionBlock decision={fluenceEnabled ? decision : null} accent="violet" onEvent={onEvent} onNavigate={nav} />
 
       <div className="flex-shrink-0 flex justify-around items-center px-6 py-3 bg-white border-t border-gray-200 shadow-[0_-4px_12px_rgba(0,0,0,0.08)]">
         {[
